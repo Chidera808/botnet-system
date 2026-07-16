@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Botnet Attack Detection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#0a1628;--bg2:#112240;--bg3:#0e1f3d;--bg4:#162848;--border:#1e3a5f;--text:#e8edf5;--text2:#9ab4d4;--text3:#4a6a8a;--accent:#4a9eff;--accent-bg:#4a9eff18;--gold:#d4a84c;--red:#ff6b6b;--red-bg:#ff6b6b15;--red-border:#ff6b6b40;--green:#4cdf80;--amber:#ffb830;--stat-bg:#0e1f3d;--table-alt:#0c1a30;--shadow:0 2px 12px #00000055}
+[data-theme="light"]{--bg:#f0f4f9;--bg2:#ffffff;--bg3:#f8fafc;--bg4:#eef2f8;--border:#d0dcea;--text:#0f2444;--text2:#3a5a8a;--text3:#7a9ab8;--accent:#1a5fcc;--accent-bg:#1a5fcc12;--gold:#8a6a10;--red:#c0392b;--red-bg:#c0392b0e;--red-border:#c0392b30;--green:#1a7a40;--amber:#9a6000;--stat-bg:#ffffff;--table-alt:#f4f7fc;--shadow:0 2px 12px #0f244418}
+*{margin:0;padding:0;box-sizing:border-box;transition:background-color .25s,color .25s,border-color .25s}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+header{background:var(--bg2);border-bottom:3px solid var(--gold);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:72px;box-shadow:var(--shadow);position:sticky;top:0;z-index:100}
+.logo-block{display:flex;align-items:center;gap:14px}
+.logo-title{font-family:'Merriweather',serif;font-size:19px;font-weight:900;color:var(--text);letter-spacing:.3px;line-height:1.2}
+.logo-sub{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:16px}
+.live-badge{display:flex;align-items:center;gap:8px;background:var(--bg4);border:1.5px solid var(--border);border-radius:6px;padding:7px 16px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2)}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:lp 2s infinite;flex-shrink:0}
+.live-dot.off{background:var(--red);animation:none}
+@keyframes lp{0%{box-shadow:0 0 0 0 #4cdf8055}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.toggle-wrap{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer}
+.tog{position:relative;width:50px;height:27px}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-track{position:absolute;inset:0;background:var(--border);border-radius:27px;transition:background .25s}
+.tog input:checked + .tog-track{background:var(--accent)}
+.tog-thumb{position:absolute;top:4px;left:4px;width:19px;height:19px;border-radius:50%;background:var(--bg2);transition:transform .25s;pointer-events:none}
+.tog input:checked ~ .tog-thumb{transform:translateX(23px)}
+#clock{font-size:14px;font-weight:700;color:var(--text2);font-variant-numeric:tabular-nums;min-width:72px;text-align:right}
+.inst-bar{background:var(--bg3);border-bottom:1.5px solid var(--border);padding:9px 28px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text3)}
+.inst-bar b{color:var(--text2);font-weight:600}
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-bottom:1.5px solid var(--border)}
+.sc{background:var(--stat-bg);padding:20px 28px;position:relative}
+.sc-top{position:absolute;top:0;left:0;right:0;height:4px}
+.sc-blue .sc-top{background:var(--accent)}
+.sc-red .sc-top{background:var(--red)}
+.sc-green .sc-top{background:var(--green)}
+.sc-amber .sc-top{background:var(--amber)}
+.sc-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.sc-val{font-family:'Merriweather',serif;font-size:34px;font-weight:900;line-height:1;color:var(--text)}
+.sc-blue .sc-val{color:var(--accent)}.sc-red .sc-val{color:var(--red)}.sc-green .sc-val{color:var(--green)}.sc-amber .sc-val{color:var(--amber)}
+.sc-sub{font-size:12px;color:var(--text3);margin-top:6px;font-weight:500}
+.main{display:grid;grid-template-columns:1fr 380px;gap:1px;background:var(--border);height:calc(100vh - 205px);min-height:380px}
+.panel{background:var(--bg2);display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:14px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg3);flex-shrink:0}
+.pt{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:8px}
+.pip{width:10px;height:10px;border-radius:50%}
+.pip-b{background:var(--accent)}.pip-r{background:var(--red)}
+.filters{display:flex;gap:5px}
+.fb{background:transparent;border:1.5px solid var(--border);color:var(--text3);font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 12px;cursor:pointer;border-radius:4px;text-transform:uppercase;transition:all .15s}
+.fb.on,.fb:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.tw{flex:1;overflow-y:auto}
+.tw::-webkit-scrollbar{width:5px}
+.tw::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);border-bottom:1.5px solid var(--border);background:var(--bg3);position:sticky;top:0;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:nth-child(even){background:var(--table-alt)}
+tbody tr:hover{background:var(--bg4)}
+td{padding:9px 16px;font-size:13px;color:var(--text2)}
+td.src{color:var(--text);font-weight:600}
+td.proto{font-weight:700;font-size:12px;letter-spacing:.5px}
+td.p-tcp{color:var(--accent)}td.p-udp{color:var(--amber)}td.p-icmp{color:var(--green)}
+td.t{color:var(--text3)}td.sz{color:var(--text3)}
+.empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:13px;line-height:2.2}
+.empty code{background:var(--bg4);color:var(--text2);padding:2px 8px;border-radius:4px;font-size:12px}
+.chart-area{border-top:1.5px solid var(--border);background:var(--bg3);padding:14px 20px;height:148px;flex-shrink:0}
+.clbl{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.aw{flex:1;overflow-y:auto;padding:10px}
+.aw::-webkit-scrollbar{width:5px}
+.aw::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.acard{background:var(--red-bg);border:1.5px solid var(--red-border);border-left:5px solid var(--red);border-radius:6px;padding:13px 15px;margin-bottom:8px}
+.abadge{display:inline-block;background:var(--red-bg);color:var(--red);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid var(--red-border);margin-bottom:7px}
+.aip{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.adet{font-size:12px;color:var(--text2)}
+.atim{font-size:11px;color:var(--text3);margin-top:6px;font-weight:500}
+.noalert{text-align:center;padding:48px 16px;color:var(--text3);font-size:13px;line-height:2.2}
+.btm{background:var(--bg2);border-top:1.5px solid var(--border);padding:13px 28px;display:flex;align-items:center;justify-content:space-between}
+.hint{font-size:12px;color:var(--text3);font-weight:500}
+.hint code{background:var(--bg4);color:var(--text2);padding:2px 8px;border-radius:4px;font-size:12px;font-family:'Inter',monospace}
+.btnr{background:var(--accent);border:none;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:11px 28px;cursor:pointer;border-radius:6px;transition:all .2s}
+.btnr:hover{opacity:.88;transform:translateY(-1px)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-block">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+      <path d="M20 3L6 9v11c0 8.8 6.2 17 14 19 7.8-2 14-10.2 14-19V9L20 3z" fill="var(--accent-bg)" stroke="var(--gold)" stroke-width="1.8"/>
+      <path d="M14 20l4.5 4.5L26 14" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <div class="logo-title">Botnet Attack Detection System</div>
+      <div class="logo-sub">Network Security &nbsp;&bull;&nbsp; Real-Time Monitoring</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot off" id="liveDot"></div><span id="liveText">Standby</span></div>
+    <div class="toggle-wrap" onclick="toggleTheme()">
+      <span id="themeIcon">&#127769;</span>
+      <div class="tog">
+        <input type="checkbox" id="themeToggle">
+        <div class="tog-track"></div>
+        <div class="tog-thumb"></div>
+      </div>
+      <span id="themeLabel">Dark</span>
+    </div>
+    <div id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="inst-bar">
+  <span><b>Institution:</b> Madonna University, Nigeria &nbsp;&bull;&nbsp; <b>Department:</b> Computer Science, Faculty of Computing</span>
+  <span><b>Supervisor:</b> Mrs. Ibegbulem A.C. &nbsp;&bull;&nbsp; <b>Students:</b> Ezeh Chisom Miracle &amp; Ezeudu Chidera</span>
+</div>
+
+<div class="stats-bar">
+  <div class="sc sc-blue"><div class="sc-top"></div><div class="sc-lbl">Packets Captured</div><div class="sc-val" id="statPackets">0</div><div class="sc-sub">Total traffic analysed</div></div>
+  <div class="sc sc-red"><div class="sc-top"></div><div class="sc-lbl">Alerts Fired</div><div class="sc-val" id="statAlerts">0</div><div class="sc-sub">Suspicious events detected</div></div>
+  <div class="sc sc-green"><div class="sc-top"></div><div class="sc-lbl">Unique IP Addresses</div><div class="sc-val" id="statIPs">0</div><div class="sc-sub">Distinct hosts observed</div></div>
+  <div class="sc sc-amber"><div class="sc-top"></div><div class="sc-lbl">Threat Level</div><div class="sc-val" id="statThreat">LOW</div><div class="sc-sub" id="statThreatSub">System nominal</div></div>
+</div>
+
+<div class="main">
+  <div class="panel">
+    <div class="ph">
+      <div class="pt"><div class="pip pip-b"></div>Live Network Traffic</div>
+      <div class="filters">
+        <button class="fb on" onclick="setFilter('ALL',this)">All</button>
+        <button class="fb" onclick="setFilter('TCP',this)">TCP</button>
+        <button class="fb" onclick="setFilter('UDP',this)">UDP</button>
+        <button class="fb" onclick="setFilter('ICMP',this)">ICMP</button>
+      </div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Time</th><th>Source IP Address</th><th>Destination IP Address</th><th>Protocol</th><th>Packet Size</th></tr></thead>
+        <tbody id="trafficBody"><tr><td colspan="5" class="empty">No packets yet &mdash; run <code>python packet_capture.py</code> then click Refresh.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="chart-area">
+      <div class="clbl">Packet Volume Over Time</div>
+      <div style="position:relative;height:95px"><canvas id="trafficChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel" style="border-left:1.5px solid var(--border)">
+    <div class="ph">
+      <div class="pt"><div class="pip pip-r"></div>Detection Alerts</div>
+      <span style="font-size:12px;font-weight:700;color:var(--text3)" id="alertCount">0 events</span>
+    </div>
+    <div class="aw" id="alertList">
+      <div class="noalert"><div style="font-size:36px;margin-bottom:12px;opacity:.35">&#128737;</div><b style="font-size:14px;color:var(--text2)">No threats detected</b><br>Alerts appear here when suspicious<br>traffic patterns are identified.</div>
+    </div>
+  </div>
+</div>
+
+<div class="btm">
+  <div class="hint">Step 1: Run <code>python packet_capture.py</code> &nbsp;&bull;&nbsp; Step 2: Click <b>Refresh Data</b> &nbsp;&bull;&nbsp; Auto-refreshes every 5 seconds</div>
+  <button class="btnr" onclick="loadData()">&#8635;&nbsp; Refresh Data</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function toggleTheme(){
+  const html=document.documentElement;
+  const chk=document.getElementById('themeToggle');
+  const dark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',dark?'light':'dark');
+  chk.checked=!dark;
+  document.getElementById('themeIcon').textContent=dark?'☀️':'🌙';
+  document.getElementById('themeLabel').textContent=dark?'Light':'Dark';
+  updateChartColors();
+}
+function pad(n){return String(n).padStart(2,'0')}
+function tick(){const d=new Date();document.getElementById('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+setInterval(tick,1000);tick();
+let chartHistory=new Array(30).fill(0),lastPacketCount=0;
+window._packets=[];let currentFilter='ALL';
+function getCC(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{bg:dark?'rgba(74,158,255,0.15)':'rgba(26,95,204,0.12)',border:dark?'rgba(74,158,255,0.6)':'rgba(26,95,204,0.6)'}}
+const ctx=document.getElementById('trafficChart').getContext('2d');
+const c=getCC();
+const chart=new Chart(ctx,{type:'bar',data:{labels:chartHistory.map((_,i)=>i),datasets:[{data:[...chartHistory],backgroundColor:c.bg,borderColor:c.border,borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,beginAtZero:true}},animation:{duration:300}}});
+function updateChartColors(){const c=getCC();chart.data.datasets[0].backgroundColor=c.bg;chart.data.datasets[0].borderColor=c.border;chart.update('none')}
+function setFilter(f,btn){currentFilter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderPackets(window._packets)}
+function renderPackets(pkts){
+  const body=document.getElementById('trafficBody');
+  if(!pkts||pkts.length===0){body.innerHTML='<tr><td colspan="5" class="empty">No packets yet &mdash; run <code>python packet_capture.py</code> then click Refresh.</td></tr>';return}
+  const list=currentFilter==='ALL'?pkts:pkts.filter(p=>p.protocol===currentFilter);
+  if(!list.length){body.innerHTML='<tr><td colspan="5" class="empty">No '+currentFilter+' packets found.</td></tr>';return}
+  body.innerHTML='';
+  list.slice(0,100).forEach(p=>{
+    const pc=p.protocol==='TCP'?'p-tcp':p.protocol==='UDP'?'p-udp':'p-icmp';
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td class="t">'+p.time+'</td><td class="src">'+p.src_ip+'</td><td>'+p.dst_ip+'</td><td class="proto '+pc+'">'+p.protocol+'</td><td class="sz">'+p.size+' B</td>';
+    body.appendChild(tr);
+  });
+}
+function updateThreat(n){
+  const el=document.getElementById('statThreat'),sub=document.getElementById('statThreatSub'),dot=document.getElementById('liveDot'),lt=document.getElementById('liveText');
+  if(n===0){el.textContent='LOW';sub.textContent='System nominal';dot.classList.remove('off');lt.textContent='Live'}
+  else if(n<3){el.textContent='MEDIUM';sub.textContent='Monitoring closely';dot.classList.remove('off');lt.textContent='Live'}
+  else{el.textContent='HIGH';sub.textContent='Threats detected!';dot.classList.add('off');lt.textContent='Alert'}
+}
+async function loadData(){
+  try{
+    const[summary,alertsRes,packetsRes]=await Promise.all([fetch('/api/summary').then(r=>r.json()),fetch('/api/alerts').then(r=>r.json()),fetch('/api/packets').then(r=>r.json())]);
+    document.getElementById('statPackets').textContent=summary.total_packets.toLocaleString();
+    document.getElementById('statAlerts').textContent=summary.total_alerts;
+    document.getElementById('statIPs').textContent=summary.unique_ips;
+    document.getElementById('alertCount').textContent=summary.total_alerts+' event'+(summary.total_alerts!==1?'s':'');
+    updateThreat(summary.total_alerts);
+    const np=Math.max(0,summary.total_packets-lastPacketCount);lastPacketCount=summary.total_packets;
+    chartHistory.push(np);chartHistory.shift();chart.data.datasets[0].data=[...chartHistory];chart.update('none');
+    if(summary.total_packets>0){document.getElementById('liveDot').classList.remove('off');document.getElementById('liveText').textContent='Live'}
+    window._packets=packetsRes;renderPackets(packetsRes);
+    const al=document.getElementById('alertList');
+    if(!alertsRes||alertsRes.length===0){al.innerHTML='<div class="noalert"><div style="font-size:36px;margin-bottom:12px;opacity:.35">&#128737;</div><b style="font-size:14px;color:var(--text2)">No threats detected</b><br>Alerts appear here when suspicious<br>traffic patterns are identified.</div>'}
+    else{al.innerHTML='';alertsRes.forEach(a=>{const d=document.createElement('div');d.className='acard';d.innerHTML='<div class="abadge">'+a.type+'</div><div class="aip">'+a.src_ip+'</div><div class="adet">'+a.details+'</div><div class="atim">'+a.time+'</div>';al.appendChild(d)})}
+  }catch(e){console.error(e)}
+}
+loadData();setInterval(loadData,5000);
+</script>
+</body>
+</html>
